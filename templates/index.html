@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SensorField // AI clustering and routing for wireless sensor networks</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand"><span class="logo"></span>SENSOR<b>FIELD</b></div>
+  <nav><a href="#sim">Simulation</a><a href="#data">Dataset &amp; ML</a><a href="#how">Method</a></nav>
+  <div class="pill" id="status"><i></i><span>connecting</span></div>
+</header>
+
+<section class="hero">
+  <p class="tag">// WIRELESS SENSOR NETWORK LAB</p>
+  <h1>Same field. Same batteries.<br><em>One network thinks.</em></h1>
+  <p class="lead">500 real sensor positions from the dataset. LEACH picks cluster heads by dice roll. The AI framework clusters with k-means, elects heads by score and routes by lowest battery cost. Watch which one survives.</p>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<main>
+<section id="sim">
+  <div class="console">
+    <button id="play" class="btn primary">Run</button>
+    <button id="reset" class="btn">Reset</button>
+    <label>Clusters <output id="kv">25</output><input id="k" type="range" min="10" max="40" value="25"></label>
+    <label>Speed <output id="sv">2x</output><input id="speed" type="range" min="1" max="8" value="2"></label>
+    <label class="grow">Timeline <output id="rv">round 0</output><input id="scrub" type="range" min="0" max="0" value="0"></label>
+  </div>
+  <div class="duel">
+    <article class="unit ai">
+      <h2><span>AI FRAMEWORK</span><small>k-means · score election · Dijkstra</small></h2>
+      <div class="hud"><span>Alive <b id="aA">500</b></span><span>Battery <b id="aE">100%</b></span><span>Heads <b id="aH">0</b></span></div>
+      <canvas id="cvAi"></canvas>
+    </article>
+    <article class="unit le">
+      <h2><span>LEACH BASELINE</span><small>random election · direct to sink</small></h2>
+      <div class="hud"><span>Alive <b id="lA">500</b></span><span>Battery <b id="lE">100%</b></span><span>Heads <b id="lH">0</b></span></div>
+      <canvas id="cvLe"></canvas>
+    </article>
+  </div>
+  <ul class="legend"><li><i class="s head"></i>Cluster head</li><li><i class="s"></i>Sensor (hue = cluster, fades as battery drains)</li><li><i class="s dead"></i>Dead</li><li><i class="ln"></i>Head to sink / relay</li><li>Hover a sensor for details</li></ul>
+
+  <h3 class="sec">Results <small id="verdict"></small></h3>
+  <div class="charts">
+    <figure><figcaption>Sensors alive per round</figcaption><canvas id="ch1"></canvas></figure>
+    <figure><figcaption>Battery remaining (% of start)</figcaption><canvas id="ch2"></canvas></figure>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Network</th><th>First sensor dies</th><th>Half dead</th><th>All dead</th><th>Readings delivered</th></tr></thead><tbody id="tbl"></tbody></table></div>
+</section>
+
+<section id="data">
+  <h3 class="sec">Dataset &amp; machine learning <small>data/wsn_dataset.csv</small></h3>
+  <div class="grid2">
+    <figure class="card"><figcaption>Recorded network (dataset snapshots): sensors alive</figcaption><canvas id="ch3"></canvas></figure>
+    <div class="card" id="ml"><figcaption>Random-forest model: which sensor properties predict death within 100 rounds?</figcaption><div id="bars"></div><p class="mut" id="mlnote"></p></div>
+  </div>
+</section>
+
+<section id="how">
+  <h3 class="sec">Method</h3>
+  <ol class="steps">
+    <li><b>01</b><h4>Cluster with k-means</h4><p>Sensors are grouped by position, so members send over short distances. Transmit energy grows with distance squared (and to the fourth power beyond 87 m).</p></li>
+    <li><b>02</b><h4>Elect a head by score</h4><p>Score = 50% remaining battery + 30% closeness to cluster centre + 20% closeness to the sink. As a head drains, its score drops and the role rotates. The ML model supports this weighting: residual energy is the dominant predictor.</p></li>
+    <li><b>03</b><h4>Route by lowest battery cost</h4><p>Dijkstra finds each head's cheapest path to the sink. Relaying through a weak head costs more, so traffic flows through healthy neighbours instead of long direct shots.</p></li>
+  </ol>
+  <p class="mut">Radio model: 50 nJ/bit electronics, 5 nJ/bit aggregation, 4000-bit packets, 0.5 J per sensor, sink at (100, 250). The LEACH baseline uses p = 5%, matching the 25 heads per round in the dataset.</p>
+</section>
+</main>
+<div id="tip" class="tip"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
